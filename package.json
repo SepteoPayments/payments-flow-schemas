@@ -1,6 +1,6 @@
 {
   "name": "@septeo-payments/payments-flow-schemas",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Composant React (schémas de flux interactifs de l'API publique de paiement Septeo) à intégrer dans le BO — Intégration › Documentation API Public.",
   "type": "module",
   "main": "./dist/index.js",
