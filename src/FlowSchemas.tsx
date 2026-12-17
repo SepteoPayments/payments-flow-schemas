@@ -1,6 +1,6 @@
 /*
- * FlowSchemas — composant React autonome (dépendance : React seul) affichant les schémas de flux de l'API
- * publique de paiement, chaque case coral ouvrant le payload exact. Style scopé sous `.pfs` (aucune fuite
+ * FlowSchemas : composant React autonome (dépendance : React seul) affichant les schémas de flux de l'API
+ * publique de paiement, chaque case coral ouvrant le payload exact et chaque case verte la notification. Style scopé sous `.pfs` (aucune fuite
  * dans le BO). À poser tel quel dans la page Intégration → Documentation API Public.
  *
  *   import { FlowSchemas } from '@septeo-payments/payments-flow-schemas';
@@ -27,22 +27,33 @@ export interface FlowSchemasProps {
 
 const HERO_P =
   "Pour chaque cas : <b>2-3 phrases</b> qui disent ce qui se passe et pourquoi, puis le <b>schéma</b> du flux. " +
-  "Dans le schéma, chaque case <b>coral</b> est un <b>appel API</b> : <b>clique dessus</b> et le <b>payload exact</b> " +
-  "+ l'URL s'affichent. Montants en unités mineures (10000 = 100,00 €).";
+  "Dans le schéma, chaque case <b>coral</b> est un <b>appel API</b> : <b>cliquez dessus</b> et le <b>payload exact</b> " +
+  "+ l'URL s'affichent. Chaque case <b>verte</b> est une <b>notification reçue</b> : <b>cliquez dessus</b> et un exemple " +
+  "de son contenu s'affiche. Montants en unités mineures (10000 = 100,00 €).";
+
+const LEGEND_HTML =
+  '<div class="tw"><table>' +
+  '<tr><th>Badge</th><th>Ce que ça veut dire</th></tr>' +
+  '<tr><td><span class="flowbadge">🛒 ECOM</span></td><td>Paiement en ligne : le client est devant son écran et saisit lui-même sa carte dans le formulaire de paiement (session ou lien de paiement).</td></tr>' +
+  '<tr><td><span class="flowbadge moto">📞 MOTO</span></td><td>Vente à distance par téléphone ou courrier : un agent saisit la carte que le client lui dicte. Sert uniquement à enregistrer la carte (session à 0 €).</td></tr>' +
+  '<tr><td><span class="flowbadge contauth">🔁 débit sans le client</span></td><td>Paiement sur une carte déjà enregistrée (token), que <b>vous</b> déclenchez sans le client : complément, solde, no-show, échéance. Aussi appelé MIT.</td></tr>' +
+  '<tr><td><span class="flowbadge pos">🖥️ POS</span></td><td>Paiement sur un terminal physique (TPE) à la réception : le client présente sa carte sur l\'appareil.</td></tr>' +
+  '</table></div>' +
+  '<p class="fam-lead">Code couleur des cases : <b>coral</b> = appel à l\'API, par votre logiciel (par MySepteo dans la famille « ce que fait MySepteo ») : cliquable, payload · <b>bleu</b> = ce que fait quelqu\'un d\'autre, hors API (le client, un agent, MySepteo, et le logiciel métier dans la famille « ce que fait MySepteo ») · <b>vert</b> = notification reçue : cliquable, exemple · <b>gris</b> = état, décision ou tâche de votre logiciel. « Composant » = le formulaire de paiement affiché dans votre page (par exemple <code class="inl">pbs-dropin</code>).</p>';
 
 const SOCLE_HTML =
-  '<p class="fam-lead" style="margin-top:10px">Trois axes se pilotent à l\'ouverture de session (<code class="inl">POST /sessions</code>) ; le quatrième est un réglage du compte Adyen.</p>' +
+  '<p class="fam-lead" style="margin-top:10px">Trois axes se pilotent à l\'ouverture de session (<code class="inl">POST /sessions</code>).</p>' +
   '<div class="tw"><table>' +
-  '<tr><th>Axe</th><th>Choix</th><th>Ce que le PMS met</th></tr>' +
+  '<tr><th>Axe</th><th>Choix</th><th>Ce que votre logiciel envoie</th></tr>' +
   '<tr><td rowspan="2"><b>Autorisation</b></td><td>pré-autorisation</td><td><code class="inl">"preAuth": true</code> (+ <code class="inl">capture.mode:"MANUAL"</code>)</td></tr>' +
   '<tr><td>finale (vente ferme)</td><td><code class="inl">"preAuth": false</code></td></tr>' +
   '<tr><td rowspan="2"><b>Token</b></td><td>avec token</td><td><code class="inl">"tokenization": { shopperReference, recurringModel }</code></td></tr>' +
   '<tr><td>sans token</td><td>pas de bloc <code class="inl">tokenization</code></td></tr>' +
-  '<tr><td rowspan="2"><b>Capture</b></td><td>à la main</td><td><code class="inl">"capture": { "mode":"MANUAL" }</code></td></tr>' +
+  '<tr><td rowspan="3"><b>Capture</b></td><td>à la main</td><td><code class="inl">"capture": { "mode":"MANUAL" }</code></td></tr>' +
   '<tr><td>immédiate</td><td><code class="inl">"capture": { "mode":"IMMEDIATE" }</code></td></tr>' +
-  '<tr><td><b>Capture multiple</b></td><td>ON / OFF</td><td>⚠️ réglage <b>du compte Adyen</b>, pas un champ API : détermine si on peut enchaîner plusieurs captures partielles.</td></tr>' +
+  '<tr><td>différée</td><td><code class="inl">"capture": { "mode":"DELAYED", "delayHours": 24 }</code> : capturée seule au bout du délai</td></tr>' +
   '</table></div>' +
-  '<div class="callout info">Le <code class="inl">pspReference</code> vient du webhook <code class="inl">AUTHORISATION</code>. « Complément » = ré-autoriser la différence sur le token quand Adyen refuse d\'augmenter une autorisation — <b>possible seulement avec token</b>.</div>';
+  '<div class="callout info">Pour une session ou un lien, le <code class="inl">pspReference</code> arrive par la notification <code class="inl">AUTHORISATION</code> ; pour <code class="inl">POST /payments</code> et le terminal, il est aussi dans la réponse. « Complément » = débiter la différence sur le token quand le PSP refuse d\'augmenter une autorisation : <b>possible seulement avec token</b>.</div>';
 
 function mcls(m: string): string {
   return m === 'GET' ? 'get' : m === 'DELETE' ? 'del' : 'post';
@@ -52,13 +63,13 @@ function mcls(m: string): string {
 function flowCls(f: string): string {
   if (/MOTO/.test(f)) return 'moto';
   if (/POS/.test(f)) return 'pos';
-  if (/ContAuth/.test(f) && !/ECOM/.test(f)) return 'contauth';
+  if (/sans le client/.test(f) && !/ECOM/.test(f)) return 'contauth';
   return '';
 }
 function flowIcon(f: string): string {
   if (/POS/.test(f)) return '🖥️';
   if (/MOTO/.test(f)) return '📞';
-  if (/ContAuth/.test(f) && !/ECOM/.test(f)) return '🔁';
+  if (/sans le client/.test(f) && !/ECOM/.test(f)) return '🔁';
   return '🛒';
 }
 
@@ -89,7 +100,8 @@ export function FlowSchemas({ theme, apiBase = '/api/public/v1', className }: Fl
   }, [payload, webhook]);
 
   const body = payload && payload.key && payloads[payload.key] ? payloads[payload.key] : null;
-  const url = payload ? apiBase + payload.path : '';
+  // un chemin complet, comme ceux de l'API MySepteo, s'affiche tel quel
+  const url = payload ? (payload.path.startsWith('/api/') ? payload.path : apiBase + payload.path) : '';
 
   const copyText = (t: string | null) => {
     if (t && navigator.clipboard) navigator.clipboard.writeText(t).catch(() => undefined);
@@ -107,8 +119,13 @@ export function FlowSchemas({ theme, apiBase = '/api/public/v1', className }: Fl
         </div>
 
         <section className="pfs-step">
+          <h3 className="pfs-fam">Légende</h3>
+          <div dangerouslySetInnerHTML={{ __html: LEGEND_HTML }} />
+        </section>
+
+        <section className="pfs-step">
           <details className="pfs-socle">
-            <summary>Rappel — comment un PMS met en place un schéma (4 axes + opérations)</summary>
+            <summary>Rappel : comment votre logiciel met en place un schéma (3 axes + opérations)</summary>
             <div dangerouslySetInnerHTML={{ __html: SOCLE_HTML }} />
           </details>
         </section>
@@ -125,7 +142,7 @@ export function FlowSchemas({ theme, apiBase = '/api/public/v1', className }: Fl
                   {s.axes.map((a, j) => <span className={'ax ' + (a[1] || '')} key={j}>{a[0]}</span>)}
                 </div>
                 <p className="why" dangerouslySetInnerHTML={{ __html: s.why }} />
-                <p className="diag-hint">Schéma — les cases <b>coral</b> sont cliquables (payload). Défile à l'horizontale au besoin.</p>
+                <p className="diag-hint">Schéma : les cases <b>coral</b> (appel API) et <b>vertes</b> (notification) sont cliquables. Faites défiler à l'horizontale au besoin.</p>
                 <div className="diag" onClick={onDiagClick} dangerouslySetInnerHTML={{ __html: flowToSvg(s.d) }} />
                 {s.warn && <div className="callout warn" dangerouslySetInnerHTML={{ __html: s.warn }} />}
                 {s.info && <div className="callout info" dangerouslySetInnerHTML={{ __html: s.info }} />}
@@ -140,7 +157,7 @@ export function FlowSchemas({ theme, apiBase = '/api/public/v1', className }: Fl
              onClick={(e) => { if (e.target === e.currentTarget) setPayload(null); }}>
           <div className="modal">
             <div className="modal-h">
-              <span className="tu">TU ENVOIES</span>
+              <span className="tu">VOUS ENVOYEZ</span>
               <span className="arw">→</span>
               <span className={'mm ' + mcls(payload.method)}>{payload.method}</span>
               <span className="url">{url}</span>
@@ -165,10 +182,10 @@ export function FlowSchemas({ theme, apiBase = '/api/public/v1', className }: Fl
              onClick={(e) => { if (e.target === e.currentTarget) setWebhook(null); }}>
           <div className="modal">
             <div className="modal-h">
-              <span className="tu recv">TU REÇOIS</span>
+              <span className="tu recv">VOUS RECEVEZ</span>
               <span className="arw recv">←</span>
               <span className="mm wh">webhook</span>
-              <span className="url">Adyen → notification-service → ton PMS</span>
+              <span className="url">{webhook.startsWith('ms') ? 'Septeo Payments → MySepteo' : 'Septeo Payments → votre logiciel'}</span>
               <button className="x" aria-label="Fermer" onClick={() => setWebhook(null)}>✕</button>
             </div>
             <div className="modal-b">

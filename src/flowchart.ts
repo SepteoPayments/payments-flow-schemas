@@ -1,5 +1,5 @@
 /*
- * flowchart.ts — moteur autonome (aucune dépendance) qui transforme le mini-DSL `d` d'un schéma en SVG.
+ * flowchart.ts : moteur autonome (aucune dépendance) qui transforme le mini-DSL `d` d'un schéma en SVG.
  * Sous-ensemble de mermaid `flowchart LR` : nœuds `A["libellé"]` (rect) / `X{"décision"}` (losange pointillé),
  * arêtes `-->` avec libellé optionnel `-->|label|`, nœud d'appel API `N["..."]:::call`, et
  * `click N call pay("<clé>","POST|GET|DELETE","/chemin")` pour rattacher un payload cliquable.

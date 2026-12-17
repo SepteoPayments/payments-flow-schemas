@@ -22,7 +22,7 @@ export interface Family {
   tag: string;
   title: string;
   lead: string;
-  /** Type d'interaction du paiement d'origine, affiché en badge : ECOM / MOTO / ContAuth / POS (ou combinaison). */
+  /** Type d'interaction du paiement d'origine, affiché en badge : ECOM / MOTO / débit sans le client / POS (ou combinaison). */
   flow?: string;
   schemas: Schema[];
 }

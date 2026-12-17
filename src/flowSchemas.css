@@ -1,8 +1,8 @@
 /*
- * flowSchemas.css — styles SCOPÉS sous `.pfs` (aucune règle globale : rien ne fuit dans le BO).
+ * flowSchemas.css : styles SCOPÉS sous `.pfs` (aucune règle globale : rien ne fuit dans le BO).
  * Thème : variables sur `.pfs` (clair par défaut) ; sombre via prefers-color-scheme OU [data-theme].
  * Pour matcher le thème MUI du BO, surcharger les variables --bg/--surface/--ink/--accent… sur `.pfs`.
- * Polices IBM Plex conseillées (fallbacks système sinon) — cf. README.
+ * Polices IBM Plex conseillées (fallbacks système sinon), cf. README.
  */
 .pfs{
   --bg:#eef1f6;--surface:#fff;--surface2:#f6f8fb;--ink:#182031;--muted:#5c6675;--line:#dde3ec;
@@ -67,7 +67,7 @@
 /* Action côté client / navigateur (Drop-in, saisie carte) : bleu. */
 .pfs .node.client .n-rect{fill:var(--accent-weak);stroke:var(--accent)}
 .pfs .node.client .n-txt{fill:var(--accent);font-weight:600}
-/* Événement reçu (webhook Adyen → toi) : vert. */
+/* Événement reçu (notification de la plateforme vers le logiciel) : vert. */
 .pfs .node.hook .n-rect{fill:var(--ok-bg);stroke:var(--ok)}
 .pfs .node.hook .n-txt{fill:var(--ok);font-weight:600}
 /* Webhook cliquable (détail de la notification). */
